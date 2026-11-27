@@ -183,6 +183,7 @@ ensure_hasura_submodule_initialized() {
   fi
 
   echo "jore4-hasura submodule: updating..."
+  git -C jore4-hasura fetch --depth=1 origin main-metadata:refs/remotes/origin/main-metadata
   git submodule update --remote
   echo "jore4-hasura submodule up to date."
 }
