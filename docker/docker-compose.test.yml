@@ -5,7 +5,27 @@ services:
       service: jore4-testdb-base
     container_name: "testdb-test"
     ports:
-      - "127.0.0.1:6433:5432"
+      - "127.0.0.1:6434:5432"
+
+  # Tiamat creates the stopregistry schema in jore4main, which the HSL Hasura migrations depend on.
+  jore4-tiamat-test:
+    extends:
+      file: docker-compose.base.yml
+      service: jore4-tiamat-base
+    container_name: "tiamat-test"
+    environment:
+      - SKIP_SET_VARIABLE_SECRET_OVERRIDE=true
+      - TIAMAT_DB_HOSTNAME=jore4-testdb-test
+      - TIAMAT_DB_MAIN_DATABASE=jore4main
+    image: "crjore4prod001.azurecr.io/jore4-tiamat:use-main-database-2026-11-27-c117686a63aff7c1b65b38fa594cf510bae611de"
+    # Keeps the image's healthcheck command, but polls more often than its 1 minute interval
+    # and gives Flyway time to migrate an empty stopregistry schema.
+    healthcheck:
+      interval: 10s
+      start_period: 5m
+    depends_on:
+      jore4-testdb-test:
+        condition: service_healthy
 
   jore4-hasura-test:
     extends:
@@ -19,4 +39,6 @@ services:
       - DB_HOSTNAME=jore4-testdb-test
     depends_on:
       jore4-testdb-test:
+        condition: service_healthy
+      jore4-tiamat-test:
         condition: service_healthy

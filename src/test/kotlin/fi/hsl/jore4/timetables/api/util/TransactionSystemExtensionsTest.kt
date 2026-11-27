@@ -15,7 +15,7 @@ class TransactionSystemExtensionsTest {
                 createTransactionSystemExceptionWithCause(
                     """
                     ERROR: passing times and their matching stop points must be in same order
-                    Where: PL/pgSQL function passing_times.validate_passing_time_sequences()
+                    Where: PL/pgSQL function timetables.validate_passing_time_sequences()
                     """.trimIndent()
                 )
             )
@@ -29,7 +29,7 @@ class TransactionSystemExtensionsTest {
                 createTransactionSystemExceptionWithCause(
                     """
                     ERROR: first passing time must not have arrival_time set
-                    Where: PL/pgSQL function passing_times.validate_passing_time_sequences()
+                    Where: PL/pgSQL function timetables.validate_passing_time_sequences()
                     """.trimIndent()
                 )
             )
@@ -43,7 +43,7 @@ class TransactionSystemExtensionsTest {
                 createTransactionSystemExceptionWithCause(
                     """
                     ERROR: last passing time must not have departure_time set
-                    Where: PL/pgSQL function passing_times.validate_passing_time_sequences()
+                    Where: PL/pgSQL function timetables.validate_passing_time_sequences()
                     """.trimIndent()
                 )
             )
@@ -57,7 +57,7 @@ class TransactionSystemExtensionsTest {
                 createTransactionSystemExceptionWithCause(
                     """
                     ERROR: all passing time that are not first or last in the sequence must have both departure and arrival time defined
-                    Where: PL/pgSQL function passing_times.validate_passing_time_sequences()
+                    Where: PL/pgSQL function timetables.validate_passing_time_sequences()
                     """.trimIndent()
                 )
             )
@@ -71,7 +71,7 @@ class TransactionSystemExtensionsTest {
                 createTransactionSystemExceptionWithCause(
                     """
                     ERROR: inconsistent journey_pattern_ref within vehicle journey, all timetabled_passing_times must reference same journey_pattern_ref as the vehicle_journey
-                    Where: PL/pgSQL function passing_times.validate_passing_time_sequences()
+                    Where: PL/pgSQL function timetables.validate_passing_time_sequences()
                     """.trimIndent()
                 )
             )
@@ -85,7 +85,7 @@ class TransactionSystemExtensionsTest {
                 createTransactionSystemExceptionWithCause(
                     """
                     ERROR: conflicting schedules detected: vehicle schedule frame
-                    Where: PL/pgSQL function vehicle_schedule.validate_queued_schedules_uniqueness()
+                    Where: PL/pgSQL function timetables.validate_queued_schedules_uniqueness()
                     """.trimIndent()
                 )
             )
@@ -99,7 +99,7 @@ class TransactionSystemExtensionsTest {
                 createTransactionSystemExceptionWithCause(
                     """
                     ERROR: Sequential integrity issues detected:
-                    Where: PL/pgSQL function vehicle_service.validate_service_sequential_integrity()
+                    Where: PL/pgSQL function timetables.validate_service_sequential_integrity()
                     """.trimIndent()
                 )
             )

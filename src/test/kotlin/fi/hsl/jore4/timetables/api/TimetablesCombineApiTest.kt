@@ -141,7 +141,7 @@ class TimetablesCombineApiTest(
         // type detection for each error case is tested in more detail in a separate suite.
         val sqlErrorMessage =
             "ERROR: conflicting schedules detected: vehicle schedule frame Where: " +
-                "PL/pgSQL function vehicle_schedule.validate_queued_schedules_uniqueness()"
+                "PL/pgSQL function timetables.validate_queued_schedules_uniqueness()"
 
         every {
             combineTimetablesService.combineTimetables(

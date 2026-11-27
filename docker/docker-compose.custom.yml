@@ -22,6 +22,8 @@ services:
         target: /mnt/secrets-store/jore4-db-password
       - source: timetablesapi-jore4-db-username
         target: /mnt/secrets-store/jore4-db-username
+      - source: timetablesapi-jore4-main-db-database
+        target: /mnt/secrets-store/jore4-main-db-database
 
   jore4-hasura:
     # Waiting for database to be ready to avoid startup delay due to hasura crashing at startup if db is offline

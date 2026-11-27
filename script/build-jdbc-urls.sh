@@ -7,5 +7,5 @@ set -eu
 # if JORE4_DB_URL was not set, build it from parts
 if [ -z "${JORE4_DB_URL+x}" ]; then
   export JORE4_DB_PORT=${JORE4_DB_PORT:-"5432"}
-  export JORE4_DB_URL="jdbc:postgresql://${JORE4_DB_HOSTNAME}:${JORE4_DB_PORT}/${JORE4_DB_DATABASE}?stringtype=unspecified"
+  export JORE4_DB_URL="jdbc:postgresql://${JORE4_DB_HOSTNAME}:${JORE4_DB_PORT}/${JORE4_MAIN_DB_DATABASE}?stringtype=unspecified"
 fi

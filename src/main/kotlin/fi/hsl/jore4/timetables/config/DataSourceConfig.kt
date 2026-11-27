@@ -23,7 +23,7 @@ class DataSourceConfig(
 
         databaseProperties.apply {
             // The pool name is fixed. There is only one database to connect to.
-            hikariConfig.poolName = "timetablesdb-pool"
+            hikariConfig.poolName = "jore4main-pool"
 
             hikariConfig.driverClassName = driver
             hikariConfig.jdbcUrl = url
