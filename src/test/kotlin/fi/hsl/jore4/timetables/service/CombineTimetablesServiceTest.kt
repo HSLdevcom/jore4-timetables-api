@@ -1,6 +1,6 @@
 package fi.hsl.jore4.timetables.service
 
-import fi.hsl.jore.jore4.jooq.vehicle_schedule.tables.pojos.VehicleScheduleFrame
+import fi.hsl.jore.jore4.jooq.timetables.tables.pojos.VehicleScheduleFrame
 import fi.hsl.jore4.timetables.IntTest
 import fi.hsl.jore4.timetables.TimetablesDataset
 import fi.hsl.jore4.timetables.enumerated.TimetablesPriority
@@ -383,8 +383,8 @@ class CombineTimetablesServiceTest
                     val causeMessage = exception.cause?.message
                     assertNotNull(causeMessage)
                     assertContains(causeMessage, "ERROR: conflicting schedules detected: vehicle schedule frame")
-                    assertContains(causeMessage, "Where: PL/pgSQL function vehicle_schedule.validate_queued_schedules_uniqueness()")
-                    assertContains(causeMessage, "SQL statement \"SELECT vehicle_schedule.validate_queued_schedules_uniqueness()")
+                    assertContains(causeMessage, "Where: PL/pgSQL function timetables.validate_queued_schedules_uniqueness()")
+                    assertContains(causeMessage, "SQL statement \"SELECT timetables.validate_queued_schedules_uniqueness()")
                 }
             }
         }
