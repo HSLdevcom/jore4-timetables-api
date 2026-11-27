@@ -14,7 +14,7 @@ DOCKER_COMPOSE_BUNDLE_REF=${BUNDLE_REF:-main}
 
 # Define a Docker Compose project name to distinguish the Docker environment of
 # this project from others.
-export COMPOSE_PROJECT_NAME=jore4-timetables-api
+export COMPOSE_PROJECT_NAME=jore3-importer #jore4-timetables-api
 
 DOCKER_COMPOSE_CMD="docker compose -f ./docker/docker-compose.yml -f ./docker/docker-compose.custom.yml"
 
@@ -132,7 +132,7 @@ start_deps() {
   # Runs the following services:
   # jore4-hasura - Hasura. We have to start Hasura because it ensures that db migrations are run to the Jore 4 database.
   # jore4-testdb - Jore 4 database. This is the database used by the API.
-  $DOCKER_COMPOSE_CMD -f ./docker/docker-compose.test.yml up -d jore4-hasura jore4-testdb jore4-hasura-test jore4-testdb-test
+  $DOCKER_COMPOSE_CMD -f ./docker/docker-compose.test.yml up -d jore4-hasura-test jore4-testdb-test # jore4-hasura jore4-testdb
 }
 
 stop() {
@@ -183,6 +183,7 @@ ensure_hasura_submodule_initialized() {
   fi
 
   echo "jore4-hasura submodule: updating..."
+  git -C jore4-hasura fetch --depth=1 origin main-metadata:refs/remotes/origin/main-metadata
   git submodule update --remote
   echo "jore4-hasura submodule up to date."
 }

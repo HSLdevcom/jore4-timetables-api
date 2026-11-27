@@ -13,6 +13,7 @@ services:
       - "host.docker.internal:host-gateway"
     environment:
       SECRET_STORE_BASE_PATH: "/mnt/secrets-store"
+      TIMETABLESAPI_JORE4_DB_DATABASE: jore4main
     secrets:
       - source: timetablesapi-jore4-db-database
         target: /mnt/secrets-store/jore4-db-database
@@ -26,6 +27,7 @@ services:
   jore4-hasura:
     # Waiting for database to be ready to avoid startup delay due to hasura crashing at startup if db is offline
     # Note: this should only be done in development setups as Kubernetes does not allow waiting for services to be ready
+    image: "crjore4prod001.azurecr.io/jore4-hsl-hasura:main-metadata-2026-11-27-05906388de3392944b0682b0eb322433dab20280"
     depends_on:
       jore4-testdb:
         condition: service_healthy

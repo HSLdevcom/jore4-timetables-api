@@ -37,6 +37,11 @@ jobs:
     needs:
       - run_kotlin_tests
       - publish_docker_image_to_acr
-    uses: HSLdevcom/jore4-tools/.github/workflows/shared-run-e2e.yml@main
+    uses: HSLdevcom/jore4-tools/.github/workflows/shared-run-e2e.yml@use-main-db
     with:
       timetablesapi_version: "${{ needs.publish_docker_image_to_acr.outputs.docker_image }}"
+      custom_docker_compose: '.github/docker-compose.ci.yml'
+      hasura_version: 'crjore4prod001.azurecr.io/jore4-hsl-hasura:main-metadata-2026-11-27-05906388de3392944b0682b0eb322433dab20280'
+      tiamat_version: 'crjore4prod001.azurecr.io/jore4-tiamat:use-main-database-2026-11-27-c117686a63aff7c1b65b38fa594cf510bae611de'
+      ui_version: 'crjore4prod001.azurecr.io/jore4-ui:use-main-db-2026-11-25-8031b9c198da2e3b2b75de33674e2a711c4799bd'
+      cypress_version: 'crjore4prod001.azurecr.io/jore4-cypress:use-main-db-2026-11-25-8031b9c198da2e3b2b75de33674e2a711c4799bd'
