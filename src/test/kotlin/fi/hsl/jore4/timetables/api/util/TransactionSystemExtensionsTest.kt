@@ -85,7 +85,7 @@ class TransactionSystemExtensionsTest {
                 createTransactionSystemExceptionWithCause(
                     """
                     ERROR: conflicting schedules detected: vehicle schedule frame
-                    Where: PL/pgSQL function vehicle_schedule.validate_queued_schedules_uniqueness()
+                    Where: PL/pgSQL function timetables.validate_queued_schedules_uniqueness()
                     """.trimIndent()
                 )
             )

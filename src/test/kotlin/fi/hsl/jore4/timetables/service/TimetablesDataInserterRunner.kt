@@ -41,8 +41,11 @@ class TimetablesDataInserterRunner(
 
         val exitValue = process.exitValue()
         val output = process.inputStream.bufferedReader().use(Reader::readText)
+        val errorOutput = process.errorStream.bufferedReader().use(Reader::readText)
         if (exitValue != 0) {
-            throw RuntimeException("Running timetables-data-inserter failed with exit code $exitValue. Process output:\n$output")
+            throw RuntimeException(
+                "Running timetables-data-inserter failed with exit code $exitValue.\nStdout:\n$output\nStderr:\n$errorOutput"
+            )
         }
 
         return output
