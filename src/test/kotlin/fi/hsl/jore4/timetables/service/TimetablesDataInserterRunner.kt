@@ -20,13 +20,12 @@ class TimetablesDataInserterRunner(
         val inserterWorkDirectory = Paths.get("jore4-hasura/test/hasura").toAbsolutePath().toString()
 
         // Note: this performs DB truncation internally.
-        // Use bash with nvm to ensure Node 26 is available (required for Temporal support)
-        val nvmCommand = "source ~/.nvm/nvm.sh && nvm use 26 && yarn timetables-data-inserter:cli insert hsl ${buildDatabaseArguments()}"
+        val command = "yarn timetables-data-inserter:cli insert hsl ${buildDatabaseArguments()}"
 
         val process =
-            ProcessBuilder("bash", "-c", nvmCommand)
+            ProcessBuilder(*command.split(" ").toTypedArray())
                 .directory(File(inserterWorkDirectory))
-                .redirectError(ProcessBuilder.Redirect.PIPE)
+                .redirectError(ProcessBuilder.Redirect.INHERIT)
                 .start()
 
         process.outputStream.use {
