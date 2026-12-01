@@ -421,6 +421,15 @@
                                 <name>org.jooq.codegen.KotlinGenerator</name>
                                 <database>
                                     <name>${jooq.generator.db.dialect}</name>
+                                    <!-- The jore4main database also contains schemas of other services. -->
+                                    <schemata>
+                                        <schema>
+                                            <inputSchema>timetables</inputSchema>
+                                        </schema>
+                                        <schema>
+                                            <inputSchema>return_value</inputSchema>
+                                        </schema>
+                                    </schemata>
                                     <excludes>
                                         AUTH_SESSION.*
                                         | HDB_CATALOG.*
