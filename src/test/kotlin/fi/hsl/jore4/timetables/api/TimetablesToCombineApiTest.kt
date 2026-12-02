@@ -42,6 +42,7 @@ class TimetablesToCombineApiTest(
             label = "label"
         )
     private val defaultToCombineTargetId = defaultTargetFrame.vehicleScheduleFrameId
+    private val userId = "test-user"
 
     private fun executeToCombineTimetablesRequest(
         stagingFrameId: UUID,
@@ -51,6 +52,7 @@ class TimetablesToCombineApiTest(
             MockMvcRequestBuilders
                 .get("/timetables/to-combine")
                 .contentType(MediaType.APPLICATION_JSON)
+                .header("x-hasura-user-id", userId)
                 .param("stagingVehicleScheduleFrameId", stagingFrameId.toString())
                 .param("targetPriority", targetPriority.toString())
         )
@@ -63,7 +65,8 @@ class TimetablesToCombineApiTest(
         every {
             combineTimetablesService.fetchTargetVehicleScheduleFrame(
                 stagingVehicleScheduleFrameId,
-                targetPriority
+                targetPriority,
+                userId
             )
         } answers { defaultTargetFrame }
 
@@ -84,7 +87,8 @@ class TimetablesToCombineApiTest(
         verify(exactly = 1) {
             combineTimetablesService.fetchTargetVehicleScheduleFrame(
                 stagingVehicleScheduleFrameId,
-                targetPriority
+                targetPriority,
+                userId
             )
         }
     }
@@ -116,7 +120,8 @@ class TimetablesToCombineApiTest(
         verify(exactly = 0) {
             combineTimetablesService.fetchTargetVehicleScheduleFrame(
                 stagingVehicleScheduleFrameId,
-                any()
+                any(),
+                userId
             )
         }
     }
