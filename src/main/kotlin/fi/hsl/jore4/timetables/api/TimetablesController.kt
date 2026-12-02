@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
@@ -54,13 +55,15 @@ class TimetablesController(
     @PostMapping("combine")
     fun combine(
         @Valid @RequestBody
-        requestBody: CombineOrReplaceTimetablesRequestBody
+        requestBody: CombineOrReplaceTimetablesRequestBody,
+        @RequestHeader("x-hasura-user-id") userId: String
     ): ResponseEntity<CombineTimetablesResponseBody> {
         LOGGER.debug { "Combine api, request: $requestBody" }
         val combineResult =
             combineTimetablesService.combineTimetables(
                 requestBody.stagingVehicleScheduleFrameIds,
-                parseTargetPriority(requestBody.targetPriority)
+                parseTargetPriority(requestBody.targetPriority),
+                userId
             )
 
         return ResponseEntity
@@ -75,13 +78,15 @@ class TimetablesController(
     @PostMapping("replace")
     fun replace(
         @Valid @RequestBody
-        requestBody: CombineOrReplaceTimetablesRequestBody
+        requestBody: CombineOrReplaceTimetablesRequestBody,
+        @RequestHeader("x-hasura-user-id") userId: String
     ): ResponseEntity<ReplaceTimetablesResponseBody> {
         LOGGER.debug { "Replace api, request: $requestBody" }
         val replaceResult =
             replaceTimetablesService.replaceTimetables(
                 requestBody.stagingVehicleScheduleFrameIds,
-                parseTargetPriority(requestBody.targetPriority)
+                parseTargetPriority(requestBody.targetPriority),
+                userId
             )
 
         return ResponseEntity
@@ -107,7 +112,8 @@ class TimetablesController(
         @RequestParam
         targetPriority: Int,
         @RequestParam
-        stagingVehicleScheduleFrameId: UUID
+        stagingVehicleScheduleFrameId: UUID,
+        @RequestHeader("x-hasura-user-id") userId: String
     ): ResponseEntity<ToReplaceTimetablesResponseBody> {
         LOGGER.info { "ToReplace api, stagingVehicleScheduleFrameId: $stagingVehicleScheduleFrameId, targetPriority: $targetPriority" }
 
@@ -115,7 +121,8 @@ class TimetablesController(
             replaceTimetablesService
                 .fetchVehicleScheduleFramesToReplace(
                     stagingVehicleScheduleFrameId,
-                    parseTargetPriority(targetPriority)
+                    parseTargetPriority(targetPriority),
+                    userId
                 ).mapNotNull { it.vehicleScheduleFrameId }
 
         return ResponseEntity
@@ -128,14 +135,16 @@ class TimetablesController(
         @RequestParam
         targetPriority: Int,
         @RequestParam
-        stagingVehicleScheduleFrameId: UUID
+        stagingVehicleScheduleFrameId: UUID,
+        @RequestHeader("x-hasura-user-id") userId: String
     ): ResponseEntity<ToCombineTimetablesResponseBody> {
         LOGGER.info { "ToCombine api, stagingVehicleScheduleFrameId: $stagingVehicleScheduleFrameId, targetPriority: $targetPriority" }
 
         val targetVehicleScheduleFrame =
             combineTimetablesService.fetchTargetVehicleScheduleFrame(
                 stagingVehicleScheduleFrameId,
-                parseTargetPriority(targetPriority)
+                parseTargetPriority(targetPriority),
+                userId
             )
 
         return ResponseEntity

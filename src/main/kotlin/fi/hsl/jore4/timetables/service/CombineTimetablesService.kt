@@ -30,21 +30,23 @@ class CombineTimetablesService(
     @Transactional
     fun combineTimetables(
         stagingVehicleScheduleFrameIds: List<UUID>,
-        targetPriority: TimetablesPriority
+        targetPriority: TimetablesPriority,
+        userId: String? = null
     ): List<UUID> =
         stagingVehicleScheduleFrameIds.map { stagingFrameId ->
-            combineSingleTimetable(stagingFrameId, targetPriority)
+            combineSingleTimetable(stagingFrameId, targetPriority, userId)
         }
 
     private fun combineSingleTimetable(
         stagingVehicleScheduleFrameId: UUID,
-        targetPriority: TimetablesPriority
+        targetPriority: TimetablesPriority,
+        userId: String? = null
     ): UUID {
         validateTargetPriority(targetPriority)
 
         LOGGER.info { "Combining timetables... $stagingVehicleScheduleFrameId to priority $targetPriority" }
 
-        val stagingVehicleScheduleFrame = fetchStagingVehicleScheduleFrame(stagingVehicleScheduleFrameId)
+        val stagingVehicleScheduleFrame = fetchStagingVehicleScheduleFrame(stagingVehicleScheduleFrameId, userId)
 
         val targetVehicleScheduleFrame = fetchTargetVehicleScheduleFrame(stagingVehicleScheduleFrame, targetPriority)
 
@@ -63,9 +65,10 @@ class CombineTimetablesService(
     @Transactional(readOnly = true)
     fun fetchTargetVehicleScheduleFrame(
         stagingVehicleScheduleFrameId: UUID,
-        targetPriority: TimetablesPriority
+        targetPriority: TimetablesPriority,
+        userId: String? = null
     ): VehicleScheduleFrame {
-        val stagingVehicleScheduleFrame = fetchStagingVehicleScheduleFrame(stagingVehicleScheduleFrameId)
+        val stagingVehicleScheduleFrame = fetchStagingVehicleScheduleFrame(stagingVehicleScheduleFrameId, userId)
         return fetchTargetVehicleScheduleFrame(stagingVehicleScheduleFrame, targetPriority)
     }
 
@@ -99,10 +102,12 @@ class CombineTimetablesService(
         return targetVehicleScheduleFrame
     }
 
-    private fun fetchStagingVehicleScheduleFrame(stagingVehicleScheduleFrameId: UUID): VehicleScheduleFrame =
+    private fun fetchStagingVehicleScheduleFrame(
+        stagingVehicleScheduleFrameId: UUID,
+        userId: String?
+    ): VehicleScheduleFrame =
         vehicleScheduleFrameRepository
-            .fetchOneByVehicleScheduleFrameId(stagingVehicleScheduleFrameId)
-            ?.takeIf { it.priority == TimetablesPriority.STAGING.value }
+            .fetchStagingFrame(stagingVehicleScheduleFrameId, userId)
             ?: throw StagingVehicleScheduleFrameNotFoundException(
                 "Staging vehicle schedule frame not found",
                 stagingVehicleScheduleFrameId

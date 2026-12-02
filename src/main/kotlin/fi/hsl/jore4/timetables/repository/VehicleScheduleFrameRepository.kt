@@ -20,6 +20,21 @@ class VehicleScheduleFrameRepository(
     private val dsl: DSLContext,
     config: DefaultConfiguration
 ) : VehicleScheduleFrameDao(config) {
+    private val userIdField = DSL.field(DSL.name("user_id"), String::class.java)
+
+    @Transactional(readOnly = true, propagation = Propagation.MANDATORY)
+    fun fetchStagingFrame(
+        vehicleScheduleFrameId: UUID,
+        userId: String?
+    ): VehicleScheduleFrame? =
+        dsl
+            .select(*VEHICLE_SCHEDULE_FRAME.fields())
+            .from(VEHICLE_SCHEDULE_FRAME)
+            .where(VEHICLE_SCHEDULE_FRAME.VEHICLE_SCHEDULE_FRAME_ID.eq(vehicleScheduleFrameId))
+            .and(VEHICLE_SCHEDULE_FRAME.PRIORITY.eq(TimetablesPriority.STAGING.value))
+            .and(userId?.let { userIdField.eq(it) } ?: DSL.noCondition())
+            .fetchOneInto(VehicleScheduleFrame::class.java)
+
     @Transactional(readOnly = true, propagation = Propagation.MANDATORY)
     fun fetchVehicleScheduleFramesToReplace(
         stagingVehicleScheduleFrameId: UUID,
