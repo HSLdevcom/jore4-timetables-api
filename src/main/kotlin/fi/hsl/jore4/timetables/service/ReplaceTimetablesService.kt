@@ -27,21 +27,24 @@ class ReplaceTimetablesService(
     @Transactional
     fun replaceTimetables(
         stagingVehicleScheduleFrameIds: List<UUID>,
-        targetPriority: TimetablesPriority
-    ): List<UUID> =
-        stagingVehicleScheduleFrameIds.flatMap {
-            processSingleStagingFrameReplacements(it, targetPriority)
-        }
-
-    private fun processSingleStagingFrameReplacements(
-        stagingVehicleScheduleFrameId: UUID,
-        targetPriority: TimetablesPriority
+        targetPriority: TimetablesPriority,
+        userId: String
     ): List<UUID> {
         validateTargetPriority(targetPriority)
+        val stagingFrames = stagingVehicleScheduleFrameIds.map { fetchStagingVehicleScheduleFrame(it, userId) }
 
+        return stagingFrames.flatMap {
+            processSingleStagingFrameReplacements(it, targetPriority)
+        }
+    }
+
+    private fun processSingleStagingFrameReplacements(
+        stagingFrame: VehicleScheduleFrame,
+        targetPriority: TimetablesPriority
+    ): List<UUID> {
+        val stagingVehicleScheduleFrameId = stagingFrame.vehicleScheduleFrameId!!
         LOGGER.info { "Replacing timetables... $stagingVehicleScheduleFrameId to priority $targetPriority" }
 
-        val stagingFrame = fetchStagingVehicleScheduleFrame(stagingVehicleScheduleFrameId)
         LOGGER.debug { "Fetched staging frame: $stagingFrame" }
 
         val replacements = fetchVehicleScheduleFramesToReplace(stagingVehicleScheduleFrameId, targetPriority)
@@ -66,6 +69,15 @@ class ReplaceTimetablesService(
     @Transactional(readOnly = true)
     fun fetchVehicleScheduleFramesToReplace(
         stagingVehicleScheduleFrameId: UUID,
+        targetPriority: TimetablesPriority,
+        userId: String
+    ): List<VehicleScheduleFrame> {
+        fetchStagingVehicleScheduleFrame(stagingVehicleScheduleFrameId, userId)
+        return fetchVehicleScheduleFramesToReplace(stagingVehicleScheduleFrameId, targetPriority)
+    }
+
+    private fun fetchVehicleScheduleFramesToReplace(
+        stagingVehicleScheduleFrameId: UUID,
         targetPriority: TimetablesPriority
     ): List<VehicleScheduleFrame> =
         vehicleScheduleFrameRepository.fetchVehicleScheduleFramesToReplace(
@@ -73,14 +85,21 @@ class ReplaceTimetablesService(
             targetPriority
         )
 
-    private fun fetchStagingVehicleScheduleFrame(stagingVehicleScheduleFrameId: UUID): VehicleScheduleFrame {
-        val stagingFrame = vehicleScheduleFrameRepository.fetchOneByVehicleScheduleFrameId(stagingVehicleScheduleFrameId)
-        if (stagingFrame != null && stagingFrame.priority == TimetablesPriority.STAGING.value) {
-            return stagingFrame
-        }
-
-        throw StagingVehicleScheduleFrameNotFoundException("Staging vehicle schedule frame not found", stagingVehicleScheduleFrameId)
-    }
+    private fun fetchStagingVehicleScheduleFrame(
+        stagingVehicleScheduleFrameId: UUID,
+        userId: String
+    ): VehicleScheduleFrame =
+        vehicleScheduleFrameRepository
+            .fetchStagingFrame(stagingVehicleScheduleFrameId)
+            ?.also { stagingFrame ->
+                if (stagingFrame.userId != userId) {
+                    throw StagingVehicleScheduleFrameNotOwnedException(
+                        "Staging vehicle schedule frame $stagingVehicleScheduleFrameId is not owned by the authenticated user.",
+                        stagingVehicleScheduleFrameId
+                    )
+                }
+            }
+            ?: throw StagingVehicleScheduleFrameNotFoundException("Staging vehicle schedule frame not found", stagingVehicleScheduleFrameId)
 
     private fun expireReplacedFrameBeforeStaging(
         replacedFrame: VehicleScheduleFrame,

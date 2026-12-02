@@ -12,6 +12,7 @@ enum class TimetablesApiErrorType {
     PassingTimesMixedJourneyPatternRefsError,
     SequentialIntegrityError,
     StagingVehicleScheduleFrameNotFoundError,
+    StagingVehicleScheduleFrameNotOwnedError,
     TargetPriorityParsingError,
     TargetVehicleScheduleFrameNotFoundError,
     TransactionSystemError

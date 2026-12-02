@@ -61,7 +61,8 @@ data class VehicleScheduleFrame(
      * BookingRecord vsc_booking_desc field from Hastus.
      */
     var bookingDescriptionI18n: JSONB? = null,
-    var createdAt: OffsetDateTime? = null
+    var createdAt: OffsetDateTime? = null,
+    var userId: String? = null
 ): Serializable {
 
 
@@ -111,6 +112,12 @@ data class VehicleScheduleFrame(
         }
         else if (this.createdAt != o.createdAt)
             return false
+        if (this.userId == null) {
+            if (o.userId != null)
+                return false
+        }
+        else if (this.userId != o.userId)
+            return false
         return true
     }
 
@@ -126,6 +133,7 @@ data class VehicleScheduleFrame(
         result = prime * result + (if (this.bookingLabel == null) 0 else this.bookingLabel.hashCode())
         result = prime * result + (if (this.bookingDescriptionI18n == null) 0 else this.bookingDescriptionI18n.hashCode())
         result = prime * result + (if (this.createdAt == null) 0 else this.createdAt.hashCode())
+        result = prime * result + (if (this.userId == null) 0 else this.userId.hashCode())
         return result
     }
 
@@ -141,6 +149,7 @@ data class VehicleScheduleFrame(
         sb.append(", ").append(bookingLabel)
         sb.append(", ").append(bookingDescriptionI18n)
         sb.append(", ").append(createdAt)
+        sb.append(", ").append(userId)
 
         sb.append(")")
         return sb.toString()

@@ -6,6 +6,7 @@ import fi.hsl.jore4.timetables.service.CombineTimetablesService
 import fi.hsl.jore4.timetables.service.InvalidTargetPriorityException
 import fi.hsl.jore4.timetables.service.MultipleTargetFramesFoundException
 import fi.hsl.jore4.timetables.service.StagingVehicleScheduleFrameNotFoundException
+import fi.hsl.jore4.timetables.service.StagingVehicleScheduleFrameNotOwnedException
 import fi.hsl.jore4.timetables.service.TargetFrameNotFoundException
 import io.mockk.every
 import io.mockk.junit5.MockKExtension
@@ -43,6 +44,7 @@ class TimetablesCombineApiTest(
             UUID.fromString("d4a36212-7729-4021-95fc-1b55cc158e9d")
         )
     private val defaultTargetPriority = TimetablesPriority.STANDARD
+    private val userId = "test-user"
     private val defaultTargetFrameIds =
         listOf(
             UUID.fromString("b4d9d780-5575-489e-8180-b51765f4970d"),
@@ -57,6 +59,7 @@ class TimetablesCombineApiTest(
             MockMvcRequestBuilders
                 .post("/timetables/combine")
                 .contentType(MediaType.APPLICATION_JSON)
+                .header("x-hasura-user-id", userId)
                 .content(
                     """
                     {
@@ -72,7 +75,8 @@ class TimetablesCombineApiTest(
         every {
             combineTimetablesService.combineTimetables(
                 defaultStagingFrameIds,
-                defaultTargetPriority
+                defaultTargetPriority,
+                userId
             )
         } answers { defaultTargetFrameIds }
 
@@ -91,7 +95,7 @@ class TimetablesCombineApiTest(
             )
 
         verify(exactly = 1) {
-            combineTimetablesService.combineTimetables(defaultStagingFrameIds, defaultTargetPriority)
+            combineTimetablesService.combineTimetables(defaultStagingFrameIds, defaultTargetPriority, userId)
         }
     }
 
@@ -100,7 +104,8 @@ class TimetablesCombineApiTest(
         every {
             combineTimetablesService.combineTimetables(
                 defaultStagingFrameIds,
-                defaultTargetPriority
+                defaultTargetPriority,
+                userId
             )
         } throws RuntimeException("something unexpected happened")
 
@@ -123,7 +128,7 @@ class TimetablesCombineApiTest(
             )
 
         verify(exactly = 1) {
-            combineTimetablesService.combineTimetables(defaultStagingFrameIds, defaultTargetPriority)
+            combineTimetablesService.combineTimetables(defaultStagingFrameIds, defaultTargetPriority, userId)
         }
     }
 
@@ -141,7 +146,8 @@ class TimetablesCombineApiTest(
         every {
             combineTimetablesService.combineTimetables(
                 defaultStagingFrameIds,
-                defaultTargetPriority
+                defaultTargetPriority,
+                userId
             )
         } throws
             TransactionSystemException(
@@ -169,21 +175,21 @@ class TimetablesCombineApiTest(
             )
 
         verify(exactly = 1) {
-            combineTimetablesService.combineTimetables(defaultStagingFrameIds, defaultTargetPriority)
+            combineTimetablesService.combineTimetables(defaultStagingFrameIds, defaultTargetPriority, userId)
         }
     }
 
     @Test
     fun `throws an error when called with an invalid priority value`() {
         val invalidTargetPriority = 99
-        every { combineTimetablesService.combineTimetables(any(), any()) } answers { defaultTargetFrameIds }
+        every { combineTimetablesService.combineTimetables(any(), any(), any()) } answers { defaultTargetFrameIds }
 
         // TODO: this could maybe use better handling.
         executeCombineTimetablesRequest(targetPriority = invalidTargetPriority)
             .andExpect(status().isBadRequest)
             .andExpect(content().string(""))
 
-        verify(exactly = 0) { combineTimetablesService.combineTimetables(any(), any()) }
+        verify(exactly = 0) { combineTimetablesService.combineTimetables(any(), any(), any()) }
     }
 
     @Test
@@ -193,7 +199,8 @@ class TimetablesCombineApiTest(
         every {
             combineTimetablesService.combineTimetables(
                 defaultStagingFrameIds,
-                defaultTargetPriority
+                defaultTargetPriority,
+                userId
             )
         } throws StagingVehicleScheduleFrameNotFoundException(errorMessage, missingStagingFrameId)
 
@@ -217,7 +224,7 @@ class TimetablesCombineApiTest(
             )
 
         verify(exactly = 1) {
-            combineTimetablesService.combineTimetables(defaultStagingFrameIds, defaultTargetPriority)
+            combineTimetablesService.combineTimetables(defaultStagingFrameIds, defaultTargetPriority, userId)
         }
     }
 
@@ -228,7 +235,8 @@ class TimetablesCombineApiTest(
         every {
             combineTimetablesService.combineTimetables(
                 defaultStagingFrameIds,
-                invalidTargetPriority
+                invalidTargetPriority,
+                userId
             )
         } throws InvalidTargetPriorityException(errorMessage, invalidTargetPriority)
 
@@ -252,7 +260,7 @@ class TimetablesCombineApiTest(
             )
 
         verify(exactly = 1) {
-            combineTimetablesService.combineTimetables(defaultStagingFrameIds, invalidTargetPriority)
+            combineTimetablesService.combineTimetables(defaultStagingFrameIds, invalidTargetPriority, userId)
         }
     }
 
@@ -262,7 +270,8 @@ class TimetablesCombineApiTest(
         every {
             combineTimetablesService.combineTimetables(
                 defaultStagingFrameIds,
-                defaultTargetPriority
+                defaultTargetPriority,
+                userId
             )
         } throws TargetFrameNotFoundException(errorMessage, defaultStagingFrameIds[0])
 
@@ -286,7 +295,7 @@ class TimetablesCombineApiTest(
             )
 
         verify(exactly = 1) {
-            combineTimetablesService.combineTimetables(defaultStagingFrameIds, defaultTargetPriority)
+            combineTimetablesService.combineTimetables(defaultStagingFrameIds, defaultTargetPriority, userId)
         }
     }
 
@@ -296,7 +305,8 @@ class TimetablesCombineApiTest(
         every {
             combineTimetablesService.combineTimetables(
                 defaultStagingFrameIds,
-                defaultTargetPriority
+                defaultTargetPriority,
+                userId
             )
         } throws MultipleTargetFramesFoundException(errorMessage, defaultStagingFrameIds[0], defaultTargetFrameIds)
 
@@ -321,8 +331,35 @@ class TimetablesCombineApiTest(
             )
 
         verify(exactly = 1) {
-            combineTimetablesService.combineTimetables(defaultStagingFrameIds, defaultTargetPriority)
+            combineTimetablesService.combineTimetables(defaultStagingFrameIds, defaultTargetPriority, userId)
         }
+    }
+
+    @Test
+    fun `throws a 403 error when the staging frame is not owned by the user`() {
+        val frameId = defaultStagingFrameIds[0]
+        val errorMessage = "Staging vehicle schedule frame $frameId is not owned by the authenticated user."
+        every {
+            combineTimetablesService.combineTimetables(defaultStagingFrameIds, defaultTargetPriority, userId)
+        } throws StagingVehicleScheduleFrameNotOwnedException(errorMessage, frameId)
+
+        executeCombineTimetablesRequest()
+            .andExpect(status().isForbidden)
+            .andExpect(
+                content().json(
+                    """
+                    {
+                      "message": "$errorMessage",
+                      "extensions": {
+                        "code": 403,
+                        "type": "StagingVehicleScheduleFrameNotOwnedError",
+                        "stagingVehicleScheduleFrameId": "$frameId"
+                      }
+                    }
+                    """.trimIndent(),
+                    JsonCompareMode.STRICT
+                )
+            )
     }
 
     companion object {

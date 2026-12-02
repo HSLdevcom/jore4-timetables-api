@@ -21,6 +21,15 @@ class VehicleScheduleFrameRepository(
     config: DefaultConfiguration
 ) : VehicleScheduleFrameDao(config) {
     @Transactional(readOnly = true, propagation = Propagation.MANDATORY)
+    fun fetchStagingFrame(vehicleScheduleFrameId: UUID): VehicleScheduleFrame? =
+        dsl
+            .select(*VEHICLE_SCHEDULE_FRAME.fields())
+            .from(VEHICLE_SCHEDULE_FRAME)
+            .where(VEHICLE_SCHEDULE_FRAME.VEHICLE_SCHEDULE_FRAME_ID.eq(vehicleScheduleFrameId))
+            .and(VEHICLE_SCHEDULE_FRAME.PRIORITY.eq(TimetablesPriority.STAGING.value))
+            .fetchOneInto(VehicleScheduleFrame::class.java)
+
+    @Transactional(readOnly = true, propagation = Propagation.MANDATORY)
     fun fetchVehicleScheduleFramesToReplace(
         stagingVehicleScheduleFrameId: UUID,
         targetPriority: TimetablesPriority

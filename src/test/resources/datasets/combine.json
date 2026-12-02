@@ -5,6 +5,7 @@
       "validity_start": "2022-07-01",
       "validity_end": "2023-05-31",
       "name": "Talvi 2022 luonnos",
+      "user_id": "test-user",
       "priority": "Staging",
       "_vehicle_services": {
         "monFri": {
