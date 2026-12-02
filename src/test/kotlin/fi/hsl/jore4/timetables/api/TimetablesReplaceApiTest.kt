@@ -5,6 +5,7 @@ import fi.hsl.jore4.timetables.enumerated.TimetablesPriority
 import fi.hsl.jore4.timetables.service.InvalidTargetPriorityException
 import fi.hsl.jore4.timetables.service.ReplaceTimetablesService
 import fi.hsl.jore4.timetables.service.StagingVehicleScheduleFrameNotFoundException
+import fi.hsl.jore4.timetables.service.StagingVehicleScheduleFrameNotOwnedException
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.mockk.every
 import io.mockk.junit5.MockKExtension
@@ -44,6 +45,7 @@ class TimetablesReplaceApiTest(
             UUID.fromString("83e04376-81c7-4b83-8301-a5c9ee253014")
         )
     private val defaultTargetPriority = TimetablesPriority.STANDARD
+    private val userId = "test-user"
     private val defaultReplacedFrameIds =
         listOf(
             UUID.fromString("976b9c25-2d7e-42fa-8a59-b538486a5554"),
@@ -59,6 +61,7 @@ class TimetablesReplaceApiTest(
             MockMvcRequestBuilders
                 .post("/timetables/replace")
                 .contentType(MediaType.APPLICATION_JSON)
+                .header("x-hasura-user-id", userId)
                 .content(
                     """
                     {
@@ -74,7 +77,8 @@ class TimetablesReplaceApiTest(
         every {
             replaceTimetablesService.replaceTimetables(
                 defaultStagingFrameIds,
-                defaultTargetPriority
+                defaultTargetPriority,
+                userId
             )
         } answers { defaultReplacedFrameIds }
 
@@ -95,7 +99,8 @@ class TimetablesReplaceApiTest(
         verify(exactly = 1) {
             replaceTimetablesService.replaceTimetables(
                 defaultStagingFrameIds,
-                defaultTargetPriority
+                defaultTargetPriority,
+                userId
             )
         }
     }
@@ -105,7 +110,8 @@ class TimetablesReplaceApiTest(
         every {
             replaceTimetablesService.replaceTimetables(
                 defaultStagingFrameIds,
-                defaultTargetPriority
+                defaultTargetPriority,
+                userId
             )
         } throws RuntimeException("something unexpected happened")
 
@@ -130,7 +136,8 @@ class TimetablesReplaceApiTest(
         verify(exactly = 1) {
             replaceTimetablesService.replaceTimetables(
                 defaultStagingFrameIds,
-                defaultTargetPriority
+                defaultTargetPriority,
+                userId
             )
         }
     }
@@ -149,7 +156,8 @@ class TimetablesReplaceApiTest(
         every {
             replaceTimetablesService.replaceTimetables(
                 defaultStagingFrameIds,
-                defaultTargetPriority
+                defaultTargetPriority,
+                userId
             )
         } throws
             TransactionSystemException(
@@ -177,21 +185,21 @@ class TimetablesReplaceApiTest(
             )
 
         verify(exactly = 1) {
-            replaceTimetablesService.replaceTimetables(defaultStagingFrameIds, defaultTargetPriority)
+            replaceTimetablesService.replaceTimetables(defaultStagingFrameIds, defaultTargetPriority, userId)
         }
     }
 
     @Test
     fun `throws an error when called with an invalid priority value`() {
         val invalidTargetPriority = 99
-        every { replaceTimetablesService.replaceTimetables(any(), any()) } answers { defaultReplacedFrameIds }
+        every { replaceTimetablesService.replaceTimetables(any(), any(), any()) } answers { defaultReplacedFrameIds }
 
         // TODO: this could maybe use better handling.
         executeReplaceTimetablesRequest(targetPriority = invalidTargetPriority)
             .andExpect(status().isBadRequest)
             .andExpect(content().string(""))
 
-        verify(exactly = 0) { replaceTimetablesService.replaceTimetables(any(), any()) }
+        verify(exactly = 0) { replaceTimetablesService.replaceTimetables(any(), any(), any()) }
     }
 
     @Test
@@ -201,7 +209,8 @@ class TimetablesReplaceApiTest(
         every {
             replaceTimetablesService.replaceTimetables(
                 defaultStagingFrameIds,
-                defaultTargetPriority
+                defaultTargetPriority,
+                userId
             )
         } throws StagingVehicleScheduleFrameNotFoundException(errorMessage, missingStagingFrameId)
 
@@ -227,7 +236,8 @@ class TimetablesReplaceApiTest(
         verify(exactly = 1) {
             replaceTimetablesService.replaceTimetables(
                 defaultStagingFrameIds,
-                defaultTargetPriority
+                defaultTargetPriority,
+                userId
             )
         }
     }
@@ -239,7 +249,8 @@ class TimetablesReplaceApiTest(
         every {
             replaceTimetablesService.replaceTimetables(
                 defaultStagingFrameIds,
-                invalidTargetPriority
+                invalidTargetPriority,
+                userId
             )
         } throws InvalidTargetPriorityException(errorMessage, invalidTargetPriority)
 
@@ -265,9 +276,37 @@ class TimetablesReplaceApiTest(
         verify(exactly = 1) {
             replaceTimetablesService.replaceTimetables(
                 defaultStagingFrameIds,
-                invalidTargetPriority
+                invalidTargetPriority,
+                userId
             )
         }
+    }
+
+    @Test
+    fun `throws a 403 error when the staging frame is not owned by the user`() {
+        val frameId = defaultStagingFrameIds[0]
+        val errorMessage = "Staging vehicle schedule frame $frameId is not owned by the authenticated user."
+        every {
+            replaceTimetablesService.replaceTimetables(defaultStagingFrameIds, defaultTargetPriority, userId)
+        } throws StagingVehicleScheduleFrameNotOwnedException(errorMessage, frameId)
+
+        executeReplaceTimetablesRequest()
+            .andExpect(status().isForbidden)
+            .andExpect(
+                content().json(
+                    """
+                    {
+                      "message": "$errorMessage",
+                      "extensions": {
+                        "code": 403,
+                        "type": "StagingVehicleScheduleFrameNotOwnedError",
+                        "stagingVehicleScheduleFrameId": "$frameId"
+                      }
+                    }
+                    """.trimIndent(),
+                    JsonCompareMode.STRICT
+                )
+            )
     }
 
     companion object {

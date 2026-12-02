@@ -145,6 +145,11 @@ open class VehicleScheduleFrame(
      */
     val CREATED_AT: TableField<VehicleScheduleFrameRecord, OffsetDateTime?> = createField(DSL.name("created_at"), SQLDataType.TIMESTAMPWITHTIMEZONE(6).nullable(false).defaultValue(DSL.field(DSL.raw("now()"), SQLDataType.TIMESTAMPWITHTIMEZONE)), this, "")
 
+    /**
+     * The authenticated subject of the user who imported this frame.
+     */
+    val USER_ID: TableField<VehicleScheduleFrameRecord, String?> = createField(DSL.name("user_id"), SQLDataType.VARCHAR, this, "")
+
     private constructor(alias: Name, aliased: Table<VehicleScheduleFrameRecord>?): this(alias, null, null, null, aliased, null, null)
     private constructor(alias: Name, aliased: Table<VehicleScheduleFrameRecord>?, parameters: Array<Field<*>?>?): this(alias, null, null, null, aliased, parameters, null)
     private constructor(alias: Name, aliased: Table<VehicleScheduleFrameRecord>?, where: Condition?): this(alias, null, null, null, aliased, null, where)

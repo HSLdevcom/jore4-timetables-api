@@ -86,6 +86,10 @@ open class VehicleScheduleFrameRecord private constructor() : UpdatableRecordImp
         set(value): Unit = set(8, value)
         get(): OffsetDateTime? = get(8) as OffsetDateTime?
 
+    open var userId: String?
+        set(value): Unit = set(9, value)
+        get(): String? = get(9) as String?
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -95,7 +99,7 @@ open class VehicleScheduleFrameRecord private constructor() : UpdatableRecordImp
     /**
      * Create a detached, initialised VehicleScheduleFrameRecord
      */
-    constructor(vehicleScheduleFrameId: UUID? = null, nameI18n: JSONB? = null, validityStart: LocalDate, validityEnd: LocalDate, priority: Int, label: String, bookingLabel: String? = null, bookingDescriptionI18n: JSONB? = null, createdAt: OffsetDateTime? = null): this() {
+    constructor(vehicleScheduleFrameId: UUID? = null, nameI18n: JSONB? = null, validityStart: LocalDate, validityEnd: LocalDate, priority: Int, label: String, bookingLabel: String? = null, bookingDescriptionI18n: JSONB? = null, createdAt: OffsetDateTime? = null, userId: String? = null): this() {
         this.vehicleScheduleFrameId = vehicleScheduleFrameId
         this.nameI18n = nameI18n
         this.validityStart = validityStart
@@ -105,6 +109,7 @@ open class VehicleScheduleFrameRecord private constructor() : UpdatableRecordImp
         this.bookingLabel = bookingLabel
         this.bookingDescriptionI18n = bookingDescriptionI18n
         this.createdAt = createdAt
+        this.userId = userId
         resetTouchedOnNotNull()
     }
 
@@ -122,6 +127,7 @@ open class VehicleScheduleFrameRecord private constructor() : UpdatableRecordImp
             this.bookingLabel = value.bookingLabel
             this.bookingDescriptionI18n = value.bookingDescriptionI18n
             this.createdAt = value.createdAt
+            this.userId = value.userId
             resetTouchedOnNotNull()
         }
     }

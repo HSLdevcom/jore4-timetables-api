@@ -5,6 +5,7 @@ import fi.hsl.jore4.timetables.enumerated.TimetablesPriority
 import fi.hsl.jore4.timetables.service.InvalidTargetPriorityException
 import fi.hsl.jore4.timetables.service.MultipleTargetFramesFoundException
 import fi.hsl.jore4.timetables.service.StagingVehicleScheduleFrameNotFoundException
+import fi.hsl.jore4.timetables.service.StagingVehicleScheduleFrameNotOwnedException
 import fi.hsl.jore4.timetables.service.TargetFrameNotFoundException
 import org.springframework.http.HttpStatus
 import org.springframework.transaction.TransactionSystemException
@@ -56,6 +57,21 @@ data class StagingVehicleScheduleFrameNotFoundExtensions(
             StagingVehicleScheduleFrameNotFoundExtensions(
                 HttpStatus.NOT_FOUND.value(),
                 TimetablesApiErrorType.StagingVehicleScheduleFrameNotFoundError,
+                ex.stagingVehicleScheduleFrameId
+            )
+    }
+}
+
+data class StagingVehicleScheduleFrameNotOwnedExtensions(
+    override val code: Int,
+    override val type: TimetablesApiErrorType,
+    val stagingVehicleScheduleFrameId: UUID
+) : JoreErrorExtensions {
+    companion object {
+        fun from(ex: StagingVehicleScheduleFrameNotOwnedException) =
+            StagingVehicleScheduleFrameNotOwnedExtensions(
+                HttpStatus.FORBIDDEN.value(),
+                TimetablesApiErrorType.StagingVehicleScheduleFrameNotOwnedError,
                 ex.stagingVehicleScheduleFrameId
             )
     }

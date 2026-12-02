@@ -51,6 +51,7 @@ class TimetablesToReplaceApiTest(
             )
         )
     private val defaultToReplaceIds = defaultVehicleScheduleFrames.map { it.vehicleScheduleFrameId }
+    private val userId = "test-user"
 
     private fun executeToReplaceTimetablesRequest(
         stagingFrameId: UUID,
@@ -60,6 +61,7 @@ class TimetablesToReplaceApiTest(
             MockMvcRequestBuilders
                 .get("/timetables/to-replace")
                 .contentType(MediaType.APPLICATION_JSON)
+                .header("x-hasura-user-id", userId)
                 .param("stagingVehicleScheduleFrameId", stagingFrameId.toString())
                 .param("targetPriority", targetPriority.toString())
         )
@@ -72,7 +74,8 @@ class TimetablesToReplaceApiTest(
         every {
             replaceTimetablesService.fetchVehicleScheduleFramesToReplace(
                 stagingVehicleScheduleFrameId,
-                targetPriority
+                targetPriority,
+                userId
             )
         } answers { defaultVehicleScheduleFrames }
 
@@ -93,7 +96,8 @@ class TimetablesToReplaceApiTest(
         verify(exactly = 1) {
             replaceTimetablesService.fetchVehicleScheduleFramesToReplace(
                 stagingVehicleScheduleFrameId,
-                targetPriority
+                targetPriority,
+                userId
             )
         }
     }
@@ -125,7 +129,8 @@ class TimetablesToReplaceApiTest(
         verify(exactly = 0) {
             replaceTimetablesService.fetchVehicleScheduleFramesToReplace(
                 stagingVehicleScheduleFrameId,
-                any()
+                any(),
+                userId
             )
         }
     }
