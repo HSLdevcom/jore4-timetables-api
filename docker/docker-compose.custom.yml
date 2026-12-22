@@ -28,6 +28,7 @@ services:
   jore4-hasura:
     # Waiting for database to be ready to avoid startup delay due to hasura crashing at startup if db is offline
     # Note: this should only be done in development setups as Kubernetes does not allow waiting for services to be ready
+    image: 'crjore4prod001.azurecr.io/jore4-hsl-hasura:main-2026-12-21-57201cd6626a0735dfa8977232b955c2106a5aac'
     depends_on:
       jore4-testdb:
         condition: service_healthy
