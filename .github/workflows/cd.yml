@@ -41,4 +41,3 @@ jobs:
     with:
       timetablesapi_version: "${{ needs.publish_docker_image_to_acr.outputs.docker_image }}"
       custom_docker_compose: '.github/docker-compose.ci.yml'
-      hasura_version: 'crjore4prod001.azurecr.io/jore4-hsl-hasura:main-2026-12-21-57201cd6626a0735dfa8977232b955c2106a5aac'
